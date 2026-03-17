@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#F3F3F3">
+
+    <TextView
+        android:id="@+id/tvDisplay"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="bottom|end"
+        android:text="0"
+        android:textSize="56sp"
+        android:textColor="#000000"
+        android:padding="16dp" />
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="4"
+        android:rowCount="5"
+        android:layout_marginBottom="16dp">
+
+        <Button android:text="C" android:layout_columnSpan="3" android:layout_gravity="fill" android:onClick="onClearClick" android:backgroundTint="#F44336"/>
+        <Button android:text="/" android:layout_gravity="fill" android:onClick="onOperatorClick" android:backgroundTint="#FF9800"/>
+
+        <Button android:text="7" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="8" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="9" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="*" android:layout_gravity="fill" android:onClick="onOperatorClick" android:backgroundTint="#FF9800"/>
+
+        <Button android:text="4" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="5" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="6" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="-" android:layout_gravity="fill" android:onClick="onOperatorClick" android:backgroundTint="#FF9800"/>
+
+        <Button android:text="1" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="2" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="3" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="+" android:layout_gravity="fill" android:onClick="onOperatorClick" android:backgroundTint="#FF9800"/>
+
+        <Button android:text="0" android:layout_columnSpan="2" android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="." android:layout_gravity="fill" android:onClick="onDigitClick" />
+        <Button android:text="=" android:layout_gravity="fill" android:onClick="onEqualClick" android:backgroundTint="#4CAF50"/>
+
+    </GridLayout>
+</LinearLayout>
+package com.example.mycalculator // KEEP YOUR ORIGINAL PACKAGE NAME HERE
+
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+
+    // Variables to hold our views and math data
+    private lateinit var tvDisplay: TextView
+    private var currentInput = ""
+    private var currentOperator = ""
+    private var firstOperand = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        
+        // Link the TextView in Kotlin to the one in XML
+        tvDisplay = findViewById(R.id.tvDisplay)
+    }
+
+    // Runs when any number or decimal button is clicked
+    fun onDigitClick(view: View) {
+        val button = view as Button
+        currentInput += button.text.toString()
+        tvDisplay.text = currentInput
+    }
+
+    // Runs when +, -, *, or / is clicked
+    fun onOperatorClick(view: View) {
+        val button = view as Button
+        currentOperator = button.text.toString()
+        firstOperand = currentInput
+        currentInput = "" // Clear input for the next number
+    }
+
+    // Runs when = is clicked
+    fun onEqualClick(view: View) {
+        val secondOperand = currentInput
+        var result = 0.0
+
+        try {
+            // Perform the math based on the operator chosen
+            when (currentOperator) {
+                "+" -> result = firstOperand.toDouble() + secondOperand.toDouble()
+                "-" -> result = firstOperand.toDouble() - secondOperand.toDouble()
+                "*" -> result = firstOperand.toDouble() * secondOperand.toDouble()
+                "/" -> result = firstOperand.toDouble() / secondOperand.toDouble()
+            }
+            
+            // Show the result on screen
+            tvDisplay.text = result.toString()
+            
+            // Save the result as the new input so the user can keep calculating
+            currentInput = result.toString() 
+            
+        } catch (e: Exception) {
+            tvDisplay.text = "Error" // Catches dividing by zero or empty inputs
+        }
+    }
+
+    // Runs when C is clicked
+    fun onClearClick(view: View) {
+        currentInput = ""
+        currentOperator = ""
+        firstOperand = ""
+        tvDisplay.text = "0"
+    }
+}
